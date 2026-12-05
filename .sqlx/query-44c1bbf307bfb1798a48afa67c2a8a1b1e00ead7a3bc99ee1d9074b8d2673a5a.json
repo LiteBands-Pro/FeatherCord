@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM friendships WHERE user_low = $1 AND user_high = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44c1bbf307bfb1798a48afa67c2a8a1b1e00ead7a3bc99ee1d9074b8d2673a5a"
+}

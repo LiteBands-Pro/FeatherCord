@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT channel_id, role_id, user_id, allow, deny FROM channel_overwrites WHERE server_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "channel_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "channel_overwrites",
+            "name": "channel_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "role_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "channel_overwrites",
+            "name": "role_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "user_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "channel_overwrites",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "allow",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "channel_overwrites",
+            "name": "allow"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "deny",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "channel_overwrites",
+            "name": "deny"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ac834c39d370b9d2cf2759109f72850c42a8044c3646d30834ca3fc4c6b0bbf7"
+}

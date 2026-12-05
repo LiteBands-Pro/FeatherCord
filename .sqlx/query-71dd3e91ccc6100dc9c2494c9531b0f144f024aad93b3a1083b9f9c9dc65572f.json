@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE channels SET name = COALESCE($2, name),\n                topic = CASE WHEN $3::text IS NULL THEN topic ELSE NULLIF($3, '') END,\n                slowmode_sec = COALESCE($4, slowmode_sec) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "71dd3e91ccc6100dc9c2494c9531b0f144f024aad93b3a1083b9f9c9dc65572f"
+}

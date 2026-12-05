@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE roles SET name = COALESCE($3, name), color = COALESCE($4, color),\n                permissions = COALESCE($5, permissions), position = COALESCE($6, position)\n         WHERE server_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int4",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "773b787f3440e4ae696e89f297ee2ceb63a68d6ef10d772619607159b3937fc4"
+}

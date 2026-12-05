@@ -1,0 +1,102 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/protocol",
+    "crates/common",
+    "crates/db",
+    "crates/auth",
+    "services/api",
+    "services/gateway",
+    "services/voice",
+    "apps/web",
+]
+# Plain `cargo build` skips the wasm frontend; Trunk builds it.
+default-members = ["crates/*", "services/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[workspace.dependencies]
+# ── Internal ─────────────────────────────────────────────
+relay-protocol = { path = "crates/protocol" }
+relay-common   = { path = "crates/common" }
+relay-db       = { path = "crates/db" }
+relay-auth     = { path = "crates/auth" }
+
+# ── Shared (native + wasm) ───────────────────────────────
+serde      = { version = "1", features = ["derive"] }
+serde_json = "1"
+bitflags   = { version = "2", features = ["serde"] }
+thiserror  = "2"
+
+# ── Async runtime & networking ───────────────────────────
+tokio             = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+tokio-util        = { version = "0.7", features = ["rt"] }
+futures-util      = { version = "0.3", default-features = false, features = ["std", "sink"] }
+axum              = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "multipart", "query", "tokio", "matched-path"] }
+axum-extra        = { version = "0.12", features = ["cookie", "typed-header"] }
+tower             = { version = "0.5", features = ["util", "limit"] }
+tower-http        = { version = "0.7", features = ["cors", "trace", "limit", "timeout", "compression-br", "request-id", "sensitive-headers"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+bytes             = "1"
+
+# ── Data ─────────────────────────────────────────────────
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "macros", "migrate", "time"] }
+fred = { version = "10.1", default-features = false, features = ["i-keys", "i-hashes", "i-sets", "i-pubsub", "i-scripts", "subscriber-client", "enable-rustls"] }
+
+# ── File / media attachments ─────────────────────────────
+object_store = { version = "0.14", features = ["fs", "aws"] }
+imagesize    = "0.15"   # reads dimensions from headers without decoding pixels
+
+# ── Auth & security ──────────────────────────────────────
+argon2       = "0.6"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
+sha2         = "0.11"
+rand         = "0.10"
+secrecy      = { version = "0.10", features = ["serde"] }
+
+# ── Voice (SFU) ──────────────────────────────────────────
+webrtc = { version = "0.21", default-features = false, features = ["runtime-tokio", "crypto-aws-lc-rs"] }
+
+# ── Utilities & observability ────────────────────────────
+time               = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+dashmap            = "6"
+smallvec           = "1"
+anyhow             = "1"
+url                = "2"
+emojis             = "0.8"
+dotenvy            = "0.15"
+tracing            = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# ── Frontend (wasm32) ────────────────────────────────────
+leptos          = { version = "0.8", features = ["csr"] }
+leptos_router   = "0.8"
+reactive_stores = "0.4"
+gloo-net        = { version = "0.8", default-features = false, features = ["http", "websocket", "json"] }
+gloo-timers     = { version = "0.4", features = ["futures"] }
+gloo-storage    = "0.4"
+wasm-bindgen         = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys               = "0.3"
+web-sys              = "0.3"
+console_error_panic_hook = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Native services
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"   # a panicking connection task must not kill the whole node
+
+# Browser bundle: optimise for size
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+panic = "abort"

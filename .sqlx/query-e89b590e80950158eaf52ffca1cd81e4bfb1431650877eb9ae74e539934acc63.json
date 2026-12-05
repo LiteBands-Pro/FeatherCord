@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO read_states (user_id, channel_id, last_read_message_id) VALUES ($1, $2, $3)\n         ON CONFLICT (user_id, channel_id) DO UPDATE\n         SET last_read_message_id = GREATEST(read_states.last_read_message_id, $3), mention_count = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e89b590e80950158eaf52ffca1cd81e4bfb1431650877eb9ae74e539934acc63"
+}

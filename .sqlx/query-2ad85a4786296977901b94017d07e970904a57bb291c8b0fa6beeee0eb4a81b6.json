@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO server_bans (server_id, user_id, banned_by, reason) VALUES ($1, $2, $3, $4)\n         ON CONFLICT (server_id, user_id) DO UPDATE SET banned_by = $3, reason = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2ad85a4786296977901b94017d07e970904a57bb291c8b0fa6beeee0eb4a81b6"
+}

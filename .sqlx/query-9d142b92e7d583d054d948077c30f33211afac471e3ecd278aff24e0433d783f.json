@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO friendships (user_low, user_high, requested_by) VALUES ($1, $2, $3)\n         ON CONFLICT (user_low, user_high) DO UPDATE\n         SET accepted_at = COALESCE(friendships.accepted_at,\n             CASE WHEN friendships.requested_by <> $3 THEN now() END)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9d142b92e7d583d054d948077c30f33211afac471e3ecd278aff24e0433d783f"
+}

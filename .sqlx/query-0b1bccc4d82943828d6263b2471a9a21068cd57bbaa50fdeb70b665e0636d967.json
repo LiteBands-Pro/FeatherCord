@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.owner_id = m.user_id AS \"is_owner!\", r.permissions AS everyone\n           FROM server_members m\n           JOIN servers s ON s.id = m.server_id\n           JOIN roles r ON r.id = s.id\n           WHERE m.server_id = $1 AND m.user_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "everyone",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "roles",
+            "name": "permissions"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      false
+    ]
+  },
+  "hash": "0b1bccc4d82943828d6263b2471a9a21068cd57bbaa50fdeb70b665e0636d967"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO channels (id, server_id, parent_id, kind, name, position)\n         VALUES ($1, $2, $3, $4, $5,\n                 (SELECT COALESCE(MAX(position) + 1, 0) FROM channels WHERE server_id = $2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int2",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8c85a1c596e8d54ed0100133bc249dd5419b1e1b4cb8193114a5e6d7f9b69710"
+}
