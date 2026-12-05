@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO roles (id, server_id, name, color, position, permissions) VALUES ($1, $2, $3, $4, 1, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "56156314962180714ea5500c97122d29770ed9289695f71f75b2bb10a533d0a6"
+}

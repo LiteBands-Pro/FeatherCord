@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO channel_overwrites (server_id, channel_id, role_id, user_id, allow, deny)\n         VALUES ($1, $2, $3, $4, $5, $6)\n         ON CONFLICT (channel_id, role_id, user_id) DO UPDATE SET allow = $5, deny = $6",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b8260f1e4a89e1c4df47c305a797a4113dcd4541bc6f11e55e665d6f48e21c94"
+}

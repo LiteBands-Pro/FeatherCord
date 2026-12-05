@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS \"id!\", u.username AS \"username!\", u.display_name, r.kind AS \"kind!\"\n           FROM (\n             SELECT CASE WHEN user_low = $1 THEN user_high ELSE user_low END AS other,\n                    CASE WHEN accepted_at IS NOT NULL THEN 'friend'\n                         WHEN requested_by = $1 THEN 'outgoing' ELSE 'incoming' END AS kind\n             FROM friendships WHERE user_low = $1 OR user_high = $1\n             UNION ALL\n             SELECT blocked_id, 'blocked' FROM user_blocks WHERE blocker_id = $1\n           ) r JOIN users u ON u.id = r.other\n           ORDER BY u.username",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "username!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "f5619f33e77540264c9f88c5870fad91a320c263318824bb474eead8a0adeedd"
+}

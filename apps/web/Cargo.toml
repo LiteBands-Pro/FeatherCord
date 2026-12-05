@@ -1,0 +1,42 @@
+[package]
+name = "relay-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+relay-protocol.workspace = true
+leptos.workspace = true
+leptos_router.workspace = true
+reactive_stores.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+gloo-net.workspace = true
+gloo-timers.workspace = true
+gloo-storage.workspace = true
+futures-util.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+console_error_panic_hook.workspace = true
+
+[dependencies.web-sys]
+workspace = true
+features = [
+    # DOM + virtualised list
+    "Window", "Document", "Element", "HtmlElement", "DomRect",
+    "ResizeObserver", "ResizeObserverEntry", "IntersectionObserver", "IntersectionObserverEntry",
+    # Voice (Milestone 5): the browser's native WebRTC stack
+    "Navigator", "MediaDevices", "MediaStream", "MediaStreamTrack", "MediaStreamConstraints",
+    "RtcPeerConnection", "RtcConfiguration", "RtcSessionDescription", "RtcSessionDescriptionInit",
+    "RtcSdpType", "RtcIceCandidate", "RtcIceCandidateInit", "RtcPeerConnectionIceEvent",
+    "RtcTrackEvent", "RtcRtpSender", "RtcRtpTransceiver", "HtmlAudioElement", "HtmlMediaElement",
+    # Screen sharing
+    "DisplayMediaStreamConstraints", "HtmlVideoElement",
+    # Attachments
+    "Blob", "File", "FileList", "FormData", "HtmlInputElement", "Url",
+]

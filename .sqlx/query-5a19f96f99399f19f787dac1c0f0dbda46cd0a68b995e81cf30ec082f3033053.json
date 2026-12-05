@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO channels (id, kind) VALUES ($1, 3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5a19f96f99399f19f787dac1c0f0dbda46cd0a68b995e81cf30ec082f3033053"
+}

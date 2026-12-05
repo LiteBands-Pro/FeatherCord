@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO dm_recipients (channel_id, kind, user_id) VALUES ($1, 3, $2), ($1, 3, $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "388dcec4fcd24021f17e9cc18eea3683db840ec3af37c3e35a2f10a1bcedddc5"
+}
