@@ -1,4 +1,5 @@
 //! Uploads are streamed to object storage in 5 MiB parts, so RAM per upload stays flat.
+use crate::access::Require as _;
 use crate::{AppState, access, error::{ApiError, ApiResult}, extract::{AuthUser, limit}};
 use axum::{
     Json,

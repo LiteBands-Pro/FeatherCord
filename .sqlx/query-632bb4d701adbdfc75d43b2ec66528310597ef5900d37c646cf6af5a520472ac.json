@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id AS \"id!\" FROM (SELECT DISTINCT unnest($2::bigint[]) AS id) x\n           WHERE x.id = $1\n              OR EXISTS (SELECT 1 FROM server_members a JOIN server_members b USING (server_id)\n                         WHERE a.user_id = $1 AND b.user_id = x.id)\n              OR EXISTS (SELECT 1 FROM friendships f WHERE f.accepted_at IS NOT NULL\n                         AND f.user_low = LEAST($1, x.id) AND f.user_high = GREATEST($1, x.id))\n              OR (EXISTS (SELECT 1 FROM dm_recipients a JOIN dm_recipients b USING (channel_id)\n                          WHERE a.user_id = $1 AND b.user_id = x.id)\n                  AND NOT EXISTS (SELECT 1 FROM user_blocks k\n                          WHERE (k.blocker_id = $1 AND k.blocked_id = x.id)\n                             OR (k.blocker_id = x.id AND k.blocked_id = $1)))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "632bb4d701adbdfc75d43b2ec66528310597ef5900d37c646cf6af5a520472ac"
+}

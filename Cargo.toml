@@ -28,7 +28,7 @@ relay-auth     = { path = "crates/auth" }
 
 # ── Shared (native + wasm) ───────────────────────────────
 serde      = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 bitflags   = { version = "2", features = ["serde"] }
 thiserror  = "2"
 
@@ -45,7 +45,7 @@ bytes             = "1"
 
 # ── Data ─────────────────────────────────────────────────
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "macros", "migrate", "time"] }
-fred = { version = "10.1", default-features = false, features = ["i-keys", "i-hashes", "i-sets", "i-pubsub", "i-scripts", "subscriber-client", "enable-rustls"] }
+fred = { version = "10.1", default-features = false, features = ["i-keys", "i-hashes", "i-sets", "i-sorted-sets", "i-pubsub", "i-scripts", "subscriber-client", "enable-rustls"] }
 
 # ── File / media attachments ─────────────────────────────
 object_store = { version = "0.14", features = ["fs", "aws"] }

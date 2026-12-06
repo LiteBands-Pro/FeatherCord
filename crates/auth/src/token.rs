@@ -37,14 +37,22 @@ pub struct Claims {
 }
 
 pub struct Keys {
-    encoding: EncodingKey,
+    /// Absent in services that only verify.
+    encoding: Option<EncodingKey>,
     decoding: DecodingKey,
 }
 
 impl Keys {
     pub fn from_ed_pem(private: &[u8], public: &[u8]) -> Result<Self> {
         Ok(Self {
-            encoding: EncodingKey::from_ed_pem(private).context("bad Ed25519 private key")?,
+            encoding: Some(EncodingKey::from_ed_pem(private).context("bad Ed25519 private key")?),
+            ..Self::verifier(public)?
+        })
+    }
+
+    pub fn verifier(public: &[u8]) -> Result<Self> {
+        Ok(Self {
+            encoding: None,
             decoding: DecodingKey::from_ed_pem(public).context("bad Ed25519 public key")?,
         })
     }
@@ -60,7 +68,8 @@ impl Keys {
             iat,
             exp: iat + kind.ttl().as_secs(),
         };
-        Ok(jsonwebtoken::encode(&Header::new(Algorithm::EdDSA), &claims, &self.encoding)?)
+        let key = self.encoding.as_ref().context("these keys can only verify")?;
+        Ok(jsonwebtoken::encode(&Header::new(Algorithm::EdDSA), &claims, key)?)
     }
 
     pub fn verify(&self, expected: TokenKind, token: &str) -> Result<Claims> {

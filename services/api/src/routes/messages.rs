@@ -1,3 +1,4 @@
+use crate::access::Require as _;
 use super::text;
 use crate::{AppState, access::{self, ChannelAccess}, error::{ApiError, ApiResult}, events, extract::{AuthUser, limit}};
 use axum::{Json, extract::{Path, Query, State}, http::StatusCode};
@@ -116,7 +117,13 @@ pub async fn edit(
         return Err(ApiError::NotFound);
     }
     let message = fetch(&state, channel, user.id, id).await?;
-    events::channel(&state, &a, "MESSAGE_UPDATE", &message).await;
+    // `me` is specific to the editor and the nonce to the first send: neither is broadcast.
+    let mut shared = serde_json::to_value(&message)?;
+    if let Some(fields) = shared.as_object_mut() {
+        fields.remove("reactions");
+        fields.remove("nonce");
+    }
+    events::channel(&state, &a, "MESSAGE_UPDATE", &shared).await;
     Ok(Json(message))
 }
 

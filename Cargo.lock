@@ -3151,20 +3151,21 @@ name = "relay-gateway"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bytes",
- "dashmap",
+ "axum",
  "fred",
  "futures-util",
+ "rand 0.10.4",
+ "relay-api",
  "relay-auth",
  "relay-common",
  "relay-db",
  "relay-protocol",
  "serde",
  "serde_json",
- "smallvec",
  "tokio",
  "tokio-tungstenite",
  "tokio-util",
+ "tower",
  "tracing",
 ]
 

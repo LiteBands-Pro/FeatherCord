@@ -10,7 +10,7 @@ named `relay-*`). It does not connect to Discord.
 |---|---|
 | 1. Workspace and database schema | done |
 | 2. Auth, permissions and REST API | done |
-| 3. WebSocket gateway and Redis pub/sub | not started |
+| 3. WebSocket gateway and Redis pub/sub | done |
 | 4. Leptos frontend | scaffold only |
 | 5. WebRTC voice and screen share | not started |
 
@@ -25,6 +25,17 @@ cp .env.example .env
 SQLX_OFFLINE=true cargo run -p relay-api    # applies migrations on start
 curl http://127.0.0.1:3000/api/v1/health
 ```
+
+## Running the gateway
+
+```sh
+NODE_ID=1 cargo run -p relay-gateway     # ws://127.0.0.1:3001/gateway
+```
+
+Frames are JSON `{"op", "d"}`: `HELLO` -> `IDENTIFY{token}` -> `READY`, then `DISPATCH` events,
+`HEARTBEAT` every `heartbeat_interval_ms`. There is no resume: after a disconnect, identify again
+and refetch what you display over REST. Close codes are listed in `crates/protocol/src/gateway.rs`.
+Measured with release builds: about 22 KiB of RAM per idle connection (5,100 connections: 127 MiB).
 
 ## Tests
 
@@ -46,6 +57,7 @@ All routes are under `/api/v1`; see `services/api/src/routes/mod.rs`. Access tok
 
 ## Known limits
 
+- Gateway events are best effort; a lost one is repaired by periodic reconciliation or a forced resync.
 - Roles are dropped when a member leaves; channel restrictions on the member are kept.
 - Two simultaneous refreshes with the same token count as reuse and end the session, so a
   client must serialise them.

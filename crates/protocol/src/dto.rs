@@ -204,6 +204,8 @@ pub struct Message {
     pub edited_at_ms: Option<i64>,
     pub deleted: bool,
     pub attachments: Vec<Attachment>,
+    /// Absent from `MESSAGE_UPDATE` events, which leave reactions unchanged.
+    #[serde(default)]
     pub reactions: Vec<ReactionCount>,
 }
 
