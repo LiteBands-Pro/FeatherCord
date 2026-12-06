@@ -1,30 +1,28 @@
-//! Publishes domain events to Redis. The gateway (Milestone 3) subscribes and fans out.
-//! Topics: `guild:{id}` and `user:{id}`. Envelope: `{"t": NAME, "d": payload}`.
-//! Delivery is best effort; clients resynchronise over REST after reconnecting.
+//! Publishes domain events for the gateway to fan out. See `relay_db::events`.
 use crate::{AppState, access::ChannelAccess};
+use relay_db::events::{guild_topic, publish, user_topic};
 use serde::Serialize;
 
-async fn send(state: &AppState, topic: String, name: &str, data: &impl Serialize) {
-    let payload = serde_json::json!({ "t": name, "d": data }).to_string();
-    if let Err(error) = state.cache.publish(&topic, payload).await {
-        tracing::warn!(%error, %topic, name, "event not published");
-    }
+/// To every member of a server.
+pub async fn guild(state: &AppState, server: i64, name: &str, data: &impl Serialize) {
+    publish(&state.cache, guild_topic(server), name, None, data).await;
 }
 
-pub async fn guild(state: &AppState, server: i64, name: &str, data: &impl Serialize) {
-    send(state, format!("guild:{server}"), name, data).await;
+/// To the members of a server who can see `channel`.
+pub async fn guild_channel(state: &AppState, server: i64, channel: i64, name: &str, data: &impl Serialize) {
+    publish(&state.cache, guild_topic(server), name, Some(channel), data).await;
 }
 
 pub async fn users(state: &AppState, ids: &[i64], name: &str, data: &impl Serialize) {
-    for id in ids {
-        send(state, format!("user:{id}"), name, data).await;
+    for &id in ids {
+        publish(&state.cache, user_topic(id), name, None, data).await;
     }
 }
 
-/// Guild channels publish to the guild (the gateway filters by VIEW_CHANNEL); DMs to each recipient.
+/// An event inside a channel, whether it belongs to a server or is a direct message.
 pub async fn channel(state: &AppState, a: &ChannelAccess, name: &str, data: &impl Serialize) {
     match a.channel.server_id {
-        Some(s) => guild(state, s.0, name, data).await,
+        Some(s) => guild_channel(state, s.0, a.channel.id.0, name, data).await,
         None => users(state, &a.recipients, name, data).await,
     }
 }

@@ -3,6 +3,7 @@
 //!  * you may only grant or revoke permissions you hold yourself.
 //!
 //! Checks and writes share one transaction with the server row locked.
+use crate::access::Require as _;
 use super::text;
 use crate::{AppState, access, error::{ApiError, ApiResult}, events, extract::AuthUser};
 use axum::{Json, extract::{Path, State}, http::StatusCode};
@@ -234,7 +235,7 @@ async fn overwrite(
         channels::delete_overwrite(&mut *tx, channel, target).await?;
     }
     tx.commit().await?;
-    let data = json!({ "channel_id": Id(channel), "target_id": Id(target) });
+    let data = json!({ "channel_id": Id(channel) });
     events::guild(&state, server, "CHANNEL_PERMISSIONS_UPDATE", &data).await;
     Ok(StatusCode::NO_CONTENT)
 }

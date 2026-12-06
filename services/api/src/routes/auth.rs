@@ -1,9 +1,9 @@
-use crate::{AppState, error::{ApiError, ApiResult}, extract::{AuthUser, ClientIp, limit}};
+use crate::{AppState, error::{ApiError, ApiResult}, events, extract::{AuthUser, ClientIp, limit}};
 use axum::{Json, extract::State, http::{HeaderMap, StatusCode, header}};
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use relay_auth::{TokenKind, token_digest};
-use relay_db::users::{self, NewRefresh, Rotation};
-use relay_protocol::dto;
+use relay_db::{presence, users::{self, NewRefresh, Rotation}};
+use relay_protocol::{Id, dto};
 use secrecy::SecretString;
 
 const COOKIE: &str = "relay_refresh";
@@ -138,6 +138,13 @@ pub async fn login(
     }
 }
 
+/// Blocks the session's access tokens and disconnects its gateway connections.
+async fn end_session(state: &AppState, user: i64, sid: i64) -> ApiResult<()> {
+    state.cache.revoke_session(sid, TokenKind::Access.ttl().as_secs() + 10).await?;
+    events::users(state, &[user], "SESSION_REVOKE", &serde_json::json!({ "sid": Id(sid) })).await;
+    Ok(())
+}
+
 pub async fn refresh(
     State(state): State<AppState>,
     ClientIp(ip): ClientIp,
@@ -161,7 +168,7 @@ pub async fn refresh(
         Rotation::Rotated => respond(&state, claims.sub, t, jar).await,
         Rotation::Reused => {
             tracing::warn!(user = claims.sub, session = claims.sid, "refresh token reuse");
-            state.cache.revoke_session(claims.sid, TokenKind::Access.ttl().as_secs() + 10).await?;
+            end_session(&state, claims.sub, claims.sid).await?;
             Err(ApiError::Unauthorized)
         }
         Rotation::Invalid => Err(ApiError::Unauthorized),
@@ -173,7 +180,7 @@ pub async fn logout(State(state): State<AppState>, jar: CookieJar) -> ApiResult<
         && let Ok(claims) = state.keys.verify(TokenKind::Refresh, c.value())
     {
         users::revoke_family(&state.db, claims.sid).await?;
-        state.cache.revoke_session(claims.sid, TokenKind::Access.ttl().as_secs() + 10).await?;
+        end_session(&state, claims.sub, claims.sid).await?;
     }
     Ok((jar.add(cookie(&state, String::new(), 0)), StatusCode::NO_CONTENT))
 }
@@ -191,6 +198,13 @@ pub async fn settings(
         s.custom_status = Some(super::text(c, 0, 128, "status is too long")?.to_owned()).filter(|c| !c.is_empty());
     }
     // Allowed values are enforced by CHECK constraints and surface as 400.
+    let before = users::me(&state.db, user.id).await?.ok_or(ApiError::Unauthorized)?.settings;
     users::update_settings(&state.db, user.id, &s).await?;
+    events::users(&state, &[user.id], "SETTINGS_UPDATE", &s).await;
+    if before.preferred_status != s.preferred_status
+        && let Err(error) = presence::announce(&state.db, &state.cache, user.id).await
+    {
+        tracing::warn!(%error, "presence not announced");
+    }
     Ok(StatusCode::NO_CONTENT)
 }

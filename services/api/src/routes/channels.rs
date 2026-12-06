@@ -1,3 +1,4 @@
+use crate::access::Require as _;
 use super::text;
 use crate::{AppState, access, error::{ApiError, ApiResult}, events, extract::AuthUser};
 use axum::{Json, extract::{Path, State}, http::StatusCode};
@@ -33,7 +34,7 @@ pub async fn create(
     channels::create(&mut *tx, id, server, &body).await?;
     tx.commit().await?;
     let channel = channels::get(&state.db, id.0).await?.ok_or(ApiError::NotFound)?;
-    events::guild(&state, server, "CHANNEL_CREATE", &channel).await;
+    events::guild_channel(&state, server, id.0, "CHANNEL_CREATE", &channel).await;
     Ok((StatusCode::CREATED, Json(channel)))
 }
 
@@ -55,7 +56,7 @@ pub async fn update(
     }
     channels::update(&state.db, id, &body).await?;
     let channel = channels::get(&state.db, id).await?.ok_or(ApiError::NotFound)?;
-    events::guild(&state, server, "CHANNEL_UPDATE", &channel).await;
+    events::guild_channel(&state, server, id, "CHANNEL_UPDATE", &channel).await;
     Ok(Json(channel))
 }
 

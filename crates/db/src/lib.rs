@@ -1,9 +1,12 @@
 //! PostgreSQL repositories (compile-time checked) and Redis access.
+pub mod access;
 pub mod attachments;
 pub mod cache;
 pub mod channels;
+pub mod events;
 pub mod guilds;
 pub mod messages;
+pub mod presence;
 pub mod social;
 pub mod users;
 

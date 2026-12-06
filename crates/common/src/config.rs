@@ -59,3 +59,37 @@ impl ApiConfig {
         })
     }
 }
+
+pub struct GatewayConfig {
+    pub database_url: SecretString,
+    pub redis_url: SecretString,
+    pub bind: SocketAddr,
+    pub db_max_connections: u32,
+    pub jwt_public_key_path: String,
+    pub heartbeat_ms: u64,
+    pub max_connections: usize,
+    pub max_sessions_per_user: usize,
+    /// Concurrent connections from one address that have not identified yet.
+    pub max_pending_per_ip: usize,
+    pub trust_proxy: bool,
+}
+
+impl GatewayConfig {
+    pub fn from_env() -> Result<Self> {
+        dotenvy::dotenv().ok();
+        let heartbeat_ms = or("HEARTBEAT_MS", 30_000)?;
+        anyhow::ensure!((100..=120_000).contains(&heartbeat_ms), "HEARTBEAT_MS out of range");
+        Ok(Self {
+            database_url: required("DATABASE_URL")?.into(),
+            redis_url: required("REDIS_URL")?.into(),
+            bind: or("GATEWAY_BIND", SocketAddr::from(([127, 0, 0, 1], 3001)))?,
+            db_max_connections: or("GATEWAY_DB_MAX_CONNECTIONS", 8)?,
+            jwt_public_key_path: required("JWT_PUBLIC_KEY_PATH")?,
+            heartbeat_ms,
+            max_connections: or("MAX_CONNECTIONS", 20_000)?,
+            max_sessions_per_user: or("MAX_SESSIONS_PER_USER", 8)?,
+            max_pending_per_ip: or("MAX_PENDING_PER_IP", 20)?,
+            trust_proxy: or("TRUST_PROXY", false)?,
+        })
+    }
+}
